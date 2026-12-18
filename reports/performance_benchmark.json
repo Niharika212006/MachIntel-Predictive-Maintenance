@@ -1,0 +1,13 @@
+{
+  "model_inference_and_explain_1_row_ms": 117.24,
+  "model_inference_and_explain_100_rows_ms": 64.91,
+  "model_inference_and_explain_1000_rows_ms": 200.74,
+  "api_health_latency_ms": 17.4,
+  "api_single_predict_with_db_ms": 69.47,
+  "api_csv_import_10_rows_ms": 86.26,
+  "api_batch_500_rows_with_db_ms": 568.33,
+  "api_dashboard_summary_query_ms": 81.15,
+  "api_csv_export_511_rows_ms": 36.23,
+  "restart_persistence_verified": true,
+  "persisted_record_count_after_restart": 511
+}

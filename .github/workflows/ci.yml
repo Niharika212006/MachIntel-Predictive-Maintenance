@@ -1,0 +1,55 @@
+name: MachIntel CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-ml-and-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn pydantic pydantic-settings sqlalchemy scikit-learn pandas numpy joblib matplotlib scipy pytest httpx python-multipart ruff
+
+      - name: Run Ruff static checks
+        run: ruff check backend ml scripts --select E9,F63,F7,F82
+
+      - name: Acquire dataset and train model artifact
+        run: |
+          python scripts/acquire_dataset.py
+          python ml/training/train_pipeline.py
+
+      - name: Run Pytest unit and integration tests
+        run: pytest backend/tests -v
+
+  windows-desktop-build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore desktop/MachIntel.sln
+
+      - name: Build WinForms desktop application
+        run: dotnet build desktop/MachIntel.WinForms/MachIntel.WinForms.csproj -c Release --no-restore
+
+      - name: Run C# MSTest unit tests
+        run: dotnet test desktop/MachIntel.Tests/MachIntel.Tests.csproj -c Release --no-restore --verbosity normal
