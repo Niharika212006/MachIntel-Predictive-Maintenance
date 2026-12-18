@@ -1,0 +1,300 @@
+{
+  "rows": 10000,
+  "columns": [
+    "UDI",
+    "Product ID",
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]",
+    "Machine failure",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "dtypes": {
+    "UDI": "int64",
+    "Product ID": "str",
+    "Type": "str",
+    "Air temperature [K]": "float64",
+    "Process temperature [K]": "float64",
+    "Rotational speed [rpm]": "int64",
+    "Torque [Nm]": "float64",
+    "Tool wear [min]": "int64",
+    "Machine failure": "int64",
+    "TWF": "int64",
+    "HDF": "int64",
+    "PWF": "int64",
+    "OSF": "int64",
+    "RNF": "int64"
+  },
+  "missing_values": {
+    "UDI": 0,
+    "Product ID": 0,
+    "Type": 0,
+    "Air temperature [K]": 0,
+    "Process temperature [K]": 0,
+    "Rotational speed [rpm]": 0,
+    "Torque [Nm]": 0,
+    "Tool wear [min]": 0,
+    "Machine failure": 0,
+    "TWF": 0,
+    "HDF": 0,
+    "PWF": 0,
+    "OSF": 0,
+    "RNF": 0
+  },
+  "duplicate_rows_exact": 0,
+  "duplicate_rows_sensor_features": 0,
+  "class_balance": {
+    "healthy_0": 9661,
+    "failure_1": 339,
+    "failure_rate_pct": 3.39,
+    "imbalance_ratio": 28.5
+  },
+  "failure_modes": {
+    "TWF": 46,
+    "HDF": 115,
+    "PWF": 95,
+    "OSF": 98,
+    "RNF": 19
+  },
+  "failure_without_mode_label": 9,
+  "mode_label_without_machine_failure": 18,
+  "product_type_breakdown": {
+    "H": {
+      "count": 1003,
+      "pct": 10.03,
+      "failures": 21,
+      "failure_rate_pct": 2.09
+    },
+    "L": {
+      "count": 6000,
+      "pct": 60.0,
+      "failures": 235,
+      "failure_rate_pct": 3.92
+    },
+    "M": {
+      "count": 2997,
+      "pct": 29.97,
+      "failures": 83,
+      "failure_rate_pct": 2.77
+    }
+  },
+  "sensor_distributions": {
+    "Air temperature [K]": {
+      "mean": 300.0049,
+      "std": 2.0003,
+      "min": 295.3,
+      "p05": 297.1,
+      "p25": 298.3,
+      "median": 300.1,
+      "p75": 301.5,
+      "p95": 303.5,
+      "p99": 304.1,
+      "max": 304.5
+    },
+    "Process temperature [K]": {
+      "mean": 310.0056,
+      "std": 1.4837,
+      "min": 305.7,
+      "p05": 307.7,
+      "p25": 308.8,
+      "median": 310.1,
+      "p75": 311.1,
+      "p95": 312.5,
+      "p99": 313.2,
+      "max": 313.8
+    },
+    "Rotational speed [rpm]": {
+      "mean": 1538.7761,
+      "std": 179.2841,
+      "min": 1168.0,
+      "p05": 1332.0,
+      "p25": 1423.0,
+      "median": 1503.0,
+      "p75": 1612.0,
+      "p95": 1868.05,
+      "p99": 2188.01,
+      "max": 2886.0
+    },
+    "Torque [Nm]": {
+      "mean": 39.9869,
+      "std": 9.9689,
+      "min": 3.8,
+      "p05": 23.5,
+      "p25": 33.2,
+      "median": 40.1,
+      "p75": 46.8,
+      "p95": 56.1,
+      "p99": 62.8,
+      "max": 76.6
+    },
+    "Tool wear [min]": {
+      "mean": 107.951,
+      "std": 63.6541,
+      "min": 0.0,
+      "p05": 9.95,
+      "p25": 53.0,
+      "median": 108.0,
+      "p75": 162.0,
+      "p95": 206.05,
+      "p99": 222.0,
+      "max": 253.0
+    }
+  },
+  "iqr_outliers": {
+    "Air temperature [K]": {
+      "q1": 298.3,
+      "q3": 301.5,
+      "iqr": 3.2,
+      "lower_fence": 293.5,
+      "upper_fence": 306.3,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "Process temperature [K]": {
+      "q1": 308.8,
+      "q3": 311.1,
+      "iqr": 2.3,
+      "lower_fence": 305.35,
+      "upper_fence": 314.55,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "Rotational speed [rpm]": {
+      "q1": 1423.0,
+      "q3": 1612.0,
+      "iqr": 189.0,
+      "lower_fence": 1139.5,
+      "upper_fence": 1895.5,
+      "outlier_count": 418,
+      "outlier_pct": 4.18
+    },
+    "Torque [Nm]": {
+      "q1": 33.2,
+      "q3": 46.8,
+      "iqr": 13.6,
+      "lower_fence": 12.8,
+      "upper_fence": 67.2,
+      "outlier_count": 69,
+      "outlier_pct": 0.69
+    },
+    "Tool wear [min]": {
+      "q1": 53.0,
+      "q3": 162.0,
+      "iqr": 109.0,
+      "lower_fence": -110.5,
+      "upper_fence": 325.5,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    }
+  },
+  "outliers_vs_failures": {
+    "Air temperature [K]": {
+      "total_outliers": 0,
+      "failure_rate_among_outliers_pct": 0.0
+    },
+    "Process temperature [K]": {
+      "total_outliers": 0,
+      "failure_rate_among_outliers_pct": 0.0
+    },
+    "Rotational speed [rpm]": {
+      "total_outliers": 418,
+      "failure_rate_among_outliers_pct": 8.37
+    },
+    "Torque [Nm]": {
+      "total_outliers": 64,
+      "failure_rate_among_outliers_pct": 90.62
+    },
+    "Tool wear [min]": {
+      "total_outliers": 0,
+      "failure_rate_among_outliers_pct": 0.0
+    }
+  },
+  "correlations_with_target": {
+    "Air temperature [K]": 0.0826,
+    "Process temperature [K]": 0.0359,
+    "Rotational speed [rpm]": -0.0442,
+    "Torque [Nm]": 0.1913,
+    "Tool wear [min]": 0.1054,
+    "temp_diff_k": -0.1117,
+    "power_w": 0.176,
+    "wear_torque": 0.1904,
+    "Machine failure": 1.0
+  },
+  "group_comparison_by_failure": {
+    "0": {
+      "Air temperature [K]": {
+        "mean": 299.974,
+        "median": 300.0
+      },
+      "Process temperature [K]": {
+        "mean": 309.9956,
+        "median": 310.0
+      },
+      "Rotational speed [rpm]": {
+        "mean": 1540.26,
+        "median": 1507.0
+      },
+      "Torque [Nm]": {
+        "mean": 39.6297,
+        "median": 39.9
+      },
+      "Tool wear [min]": {
+        "mean": 106.6937,
+        "median": 107.0
+      },
+      "temp_diff_k": {
+        "mean": 10.0216,
+        "median": 9.8
+      },
+      "power_w": {
+        "mean": 6244.5475,
+        "median": 6243.0462
+      },
+      "wear_torque": {
+        "mean": 4213.8427,
+        "median": 3952.8
+      }
+    },
+    "1": {
+      "Air temperature [K]": {
+        "mean": 300.8864,
+        "median": 301.6
+      },
+      "Process temperature [K]": {
+        "mean": 310.2903,
+        "median": 310.4
+      },
+      "Rotational speed [rpm]": {
+        "mean": 1496.4867,
+        "median": 1365.0
+      },
+      "Torque [Nm]": {
+        "mean": 50.1681,
+        "median": 53.7
+      },
+      "Tool wear [min]": {
+        "mean": 143.7817,
+        "median": 165.0
+      },
+      "temp_diff_k": {
+        "mean": 9.4038,
+        "median": 9.3
+      },
+      "power_w": {
+        "mean": 7282.8195,
+        "median": 7611.4297
+      },
+      "wear_torque": {
+        "mean": 7187.9383,
+        "median": 7681.8
+      }
+    }
+  }
+}

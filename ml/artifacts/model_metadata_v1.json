@@ -1,0 +1,506 @@
+{
+  "model_version": "machintel-v1.0.0",
+  "trained_at_utc": "2026-12-18T15:41:04.320429+00:00",
+  "random_seed": 42,
+  "dataset": {
+    "name": "UCI AI4I 2020 Predictive Maintenance Dataset",
+    "doi": "10.24432/C5HS5C",
+    "total_rows": 10000,
+    "train_rows": 6000,
+    "val_rows": 2000,
+    "test_rows": 2000,
+    "train_failure_count": 203,
+    "val_failure_count": 68,
+    "test_failure_count": 68
+  },
+  "feature_engineering": {
+    "include_engineered": true,
+    "ablation_cv_pr_auc": {
+      "raw_only": {
+        "LogisticRegression": 0.451,
+        "RandomForest": 0.7347,
+        "GradientBoosting": 0.8013
+      },
+      "raw_plus_engineered": {
+        "LogisticRegression": 0.4895,
+        "RandomForest": 0.8981,
+        "GradientBoosting": 0.9124
+      }
+    },
+    "input_features": [
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "excluded_leakage_and_id_columns": [
+      "HDF",
+      "Machine failure",
+      "OSF",
+      "PWF",
+      "Product ID",
+      "RNF",
+      "TWF",
+      "UDI"
+    ]
+  },
+  "cv_model_selection": {
+    "DummyBaseline": {
+      "cv_mean_pr_auc": 0.0338,
+      "best_params": {}
+    },
+    "LogisticRegression": {
+      "cv_mean_pr_auc": 0.4946,
+      "best_params": {
+        "clf__C": 0.1
+      }
+    },
+    "DecisionTree": {
+      "cv_mean_pr_auc": 0.8304,
+      "best_params": {
+        "clf__max_depth": 6,
+        "clf__min_samples_leaf": 10
+      }
+    },
+    "RandomForest": {
+      "cv_mean_pr_auc": 0.9005,
+      "best_params": {
+        "clf__max_depth": 12,
+        "clf__min_samples_leaf": 1
+      }
+    },
+    "GradientBoosting": {
+      "cv_mean_pr_auc": 0.9196,
+      "best_params": {
+        "clf__learning_rate": 0.05,
+        "clf__max_depth": 3,
+        "clf__n_estimators": 200
+      }
+    }
+  },
+  "validation_model_comparison_at_0_5": {
+    "DummyBaseline": {
+      "threshold": 0.5,
+      "accuracy": 0.966,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.034,
+      "brier_score": 0.034,
+      "ece_10bin": 0.034,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "confusion_matrix": {
+        "tn": 1932,
+        "fp": 0,
+        "fn": 68,
+        "tp": 0
+      }
+    },
+    "LogisticRegression": {
+      "threshold": 0.5,
+      "accuracy": 0.846,
+      "precision": 0.1591,
+      "recall": 0.8235,
+      "f1_score": 0.2667,
+      "roc_auc": 0.9031,
+      "pr_auc": 0.4393,
+      "brier_score": 0.1158,
+      "ece_10bin": 0.2305,
+      "false_positive_rate": 0.1532,
+      "false_negative_rate": 0.1765,
+      "confusion_matrix": {
+        "tn": 1636,
+        "fp": 296,
+        "fn": 12,
+        "tp": 56
+      }
+    },
+    "DecisionTree": {
+      "threshold": 0.5,
+      "accuracy": 0.947,
+      "precision": 0.3812,
+      "recall": 0.8971,
+      "f1_score": 0.5351,
+      "roc_auc": 0.9222,
+      "pr_auc": 0.7552,
+      "brier_score": 0.03542,
+      "ece_10bin": 0.05511,
+      "false_positive_rate": 0.0512,
+      "false_negative_rate": 0.1029,
+      "confusion_matrix": {
+        "tn": 1833,
+        "fp": 99,
+        "fn": 7,
+        "tp": 61
+      }
+    },
+    "RandomForest": {
+      "threshold": 0.5,
+      "accuracy": 0.9875,
+      "precision": 0.8644,
+      "recall": 0.75,
+      "f1_score": 0.8031,
+      "roc_auc": 0.9753,
+      "pr_auc": 0.8464,
+      "brier_score": 0.01281,
+      "ece_10bin": 0.01863,
+      "false_positive_rate": 0.0041,
+      "false_negative_rate": 0.25,
+      "confusion_matrix": {
+        "tn": 1924,
+        "fp": 8,
+        "fn": 17,
+        "tp": 51
+      }
+    },
+    "GradientBoosting": {
+      "threshold": 0.5,
+      "accuracy": 0.9895,
+      "precision": 0.9434,
+      "recall": 0.7353,
+      "f1_score": 0.8264,
+      "roc_auc": 0.9873,
+      "pr_auc": 0.886,
+      "brier_score": 0.00851,
+      "ece_10bin": 0.0051,
+      "false_positive_rate": 0.0016,
+      "false_negative_rate": 0.2647,
+      "confusion_matrix": {
+        "tn": 1929,
+        "fp": 3,
+        "fn": 18,
+        "tp": 50
+      }
+    },
+    "GradientBoostingWeighted": {
+      "threshold": 0.5,
+      "accuracy": 0.9725,
+      "precision": 0.567,
+      "recall": 0.8088,
+      "f1_score": 0.6667,
+      "roc_auc": 0.9811,
+      "pr_auc": 0.8614,
+      "brier_score": 0.02298,
+      "ece_10bin": 0.05888,
+      "false_positive_rate": 0.0217,
+      "false_negative_rate": 0.1912,
+      "confusion_matrix": {
+        "tn": 1890,
+        "fp": 42,
+        "fn": 13,
+        "tp": 55
+      }
+    }
+  },
+  "selected_model_family": "GradientBoosting",
+  "calibration_comparison_on_val": {
+    "uncalibrated": {
+      "brier": 0.00851,
+      "ece": 0.0051,
+      "pr_auc": 0.886
+    },
+    "sigmoid": {
+      "brier": 0.00817,
+      "ece": 0.00389,
+      "pr_auc": 0.8851
+    },
+    "isotonic": {
+      "brier": 0.00823,
+      "ece": 0.00455,
+      "pr_auc": 0.8768
+    },
+    "selected_calibration": "sigmoid",
+    "note": "Outputs are reported as a calibrated model risk score (0-1); real-world failure probabilities require field calibration on live plant telemetry."
+  },
+  "selected_threshold": 0.1,
+  "validation_metrics_at_selected_threshold": {
+    "threshold": 0.1,
+    "accuracy": 0.984,
+    "precision": 0.7432,
+    "recall": 0.8088,
+    "f1_score": 0.7746,
+    "roc_auc": 0.9865,
+    "pr_auc": 0.8851,
+    "brier_score": 0.00817,
+    "ece_10bin": 0.00389,
+    "false_positive_rate": 0.0098,
+    "false_negative_rate": 0.1912,
+    "confusion_matrix": {
+      "tn": 1913,
+      "fp": 19,
+      "fn": 13,
+      "tp": 55
+    }
+  },
+  "held_out_test_metrics": {
+    "threshold": 0.1,
+    "accuracy": 0.9855,
+    "precision": 0.7532,
+    "recall": 0.8529,
+    "f1_score": 0.8,
+    "roc_auc": 0.9611,
+    "pr_auc": 0.8994,
+    "brier_score": 0.00649,
+    "ece_10bin": 0.00401,
+    "false_positive_rate": 0.0098,
+    "false_negative_rate": 0.1471,
+    "confusion_matrix": {
+      "tn": 1913,
+      "fp": 19,
+      "fn": 10,
+      "tp": 58
+    }
+  },
+  "held_out_dummy_baseline_metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.966,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1_score": 0.0,
+    "roc_auc": 0.5,
+    "pr_auc": 0.034,
+    "brier_score": 0.034,
+    "ece_10bin": 0.034,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 1.0,
+    "confusion_matrix": {
+      "tn": 1932,
+      "fp": 0,
+      "fn": 68,
+      "tp": 0
+    }
+  },
+  "risk_boundaries": {
+    "low_max": 0.04,
+    "moderate_max": 0.1,
+    "high_max": 0.5,
+    "critical_min": 0.5
+  },
+  "global_permutation_importance": [
+    {
+      "feature": "Torque [Nm]",
+      "importance_mean": 0.76903,
+      "importance_std": 0.01806
+    },
+    {
+      "feature": "Rotational speed [rpm]",
+      "importance_mean": 0.58363,
+      "importance_std": 0.02539
+    },
+    {
+      "feature": "Tool wear [min]",
+      "importance_mean": 0.36356,
+      "importance_std": 0.02362
+    },
+    {
+      "feature": "Air temperature [K]",
+      "importance_mean": 0.28416,
+      "importance_std": 0.02058
+    },
+    {
+      "feature": "Process temperature [K]",
+      "importance_mean": 0.21287,
+      "importance_std": 0.01419
+    },
+    {
+      "feature": "Type",
+      "importance_mean": 0.05163,
+      "importance_std": 0.01435
+    }
+  ],
+  "reference_stats": {
+    "numeric": {
+      "Air temperature [K]": {
+        "mean": 300.0071,
+        "std": 1.9962,
+        "min": 295.3,
+        "p05": 297.1,
+        "p25": 298.3,
+        "median": 300.1,
+        "p75": 301.5,
+        "p95": 303.5,
+        "max": 304.5,
+        "hist_edges": [
+          295.3,
+          296.22,
+          297.14,
+          298.06,
+          298.98,
+          299.9,
+          300.82,
+          301.74,
+          302.66,
+          303.58,
+          304.5
+        ],
+        "hist_probs": [
+          0.01383,
+          0.04033,
+          0.14117,
+          0.1595,
+          0.11533,
+          0.191,
+          0.11683,
+          0.11967,
+          0.0555,
+          0.04683
+        ]
+      },
+      "Process temperature [K]": {
+        "mean": 310.0024,
+        "std": 1.4757,
+        "min": 305.7,
+        "p05": 307.8,
+        "p25": 308.8,
+        "median": 310.1,
+        "p75": 311.0,
+        "p95": 312.5,
+        "max": 313.8,
+        "hist_edges": [
+          305.7,
+          306.51,
+          307.32,
+          308.13,
+          308.94,
+          309.75,
+          310.56,
+          311.37,
+          312.18,
+          312.99,
+          313.8
+        ],
+        "hist_probs": [
+          0.00917,
+          0.0115,
+          0.08333,
+          0.16767,
+          0.1715,
+          0.1735,
+          0.19533,
+          0.10683,
+          0.056,
+          0.02517
+        ]
+      },
+      "Rotational speed [rpm]": {
+        "mean": 1539.7468,
+        "std": 179.1689,
+        "min": 1168.0,
+        "p05": 1334.0,
+        "p25": 1422.0,
+        "median": 1504.0,
+        "p75": 1615.0,
+        "p95": 1870.1,
+        "max": 2861.0,
+        "hist_edges": [
+          1168.0,
+          1337.3,
+          1506.6,
+          1675.9,
+          1845.2,
+          2014.5,
+          2183.8,
+          2353.1,
+          2522.4,
+          2691.7,
+          2861.0
+        ],
+        "hist_probs": [
+          0.0555,
+          0.45467,
+          0.32783,
+          0.105,
+          0.03533,
+          0.01183,
+          0.00467,
+          0.002,
+          0.00217,
+          0.001
+        ]
+      },
+      "Torque [Nm]": {
+        "mean": 39.9518,
+        "std": 9.9952,
+        "min": 4.6,
+        "p05": 23.395,
+        "p25": 33.1,
+        "median": 40.0,
+        "p75": 46.8,
+        "p95": 56.0,
+        "max": 76.2,
+        "hist_edges": [
+          4.6,
+          11.76,
+          18.92,
+          26.08,
+          33.24,
+          40.4,
+          47.56,
+          54.72,
+          61.88,
+          69.04,
+          76.2
+        ],
+        "hist_probs": [
+          0.00133,
+          0.01633,
+          0.06467,
+          0.17167,
+          0.26433,
+          0.25333,
+          0.163,
+          0.05083,
+          0.0125,
+          0.002
+        ]
+      },
+      "Tool wear [min]": {
+        "mean": 107.1013,
+        "std": 63.6412,
+        "min": 0.0,
+        "p05": 10.0,
+        "p25": 52.0,
+        "median": 106.0,
+        "p75": 162.0,
+        "p95": 206.0,
+        "max": 253.0,
+        "hist_edges": [
+          0.0,
+          25.3,
+          50.6,
+          75.9,
+          101.2,
+          126.5,
+          151.8,
+          177.1,
+          202.4,
+          227.7,
+          253.0
+        ],
+        "hist_probs": [
+          0.12717,
+          0.11783,
+          0.11433,
+          0.12067,
+          0.11267,
+          0.11033,
+          0.1155,
+          0.11983,
+          0.05517,
+          0.0065
+        ]
+      }
+    },
+    "categorical": {
+      "Type": {
+        "L": 0.604,
+        "M": 0.2987,
+        "H": 0.0973
+      }
+    }
+  }
+}
