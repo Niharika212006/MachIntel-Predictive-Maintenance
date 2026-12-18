@@ -1,0 +1,41 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Databases (local runtime state)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Raw downloaded datasets (fetched via script)
+data/raw/*.csv
+data/raw/*.zip
+
+# .NET / Visual Studio
+desktop/**/bin/
+desktop/**/obj/
+desktop/publish/
+*.user
+*.suo
+*.vs/
+TestResults/
+
+# Logs & OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db

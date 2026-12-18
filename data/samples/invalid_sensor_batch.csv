@@ -1,0 +1,7 @@
+equipment_id,Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min]
+CNC-ERR-01,L,298.1,308.6,1551,42.8,15
+CNC-ERR-02,X,298.4,308.9,1480,41.2,45
+CNC-ERR-03,M,,309.5,1610,36.5,82
+CNC-ERR-04,L,302.5,310.3,not_a_number,58.4,195
+CNC-ERR-05,H,190.0,310.8,1285,64.8,225
+CNC-ERR-06,M,300.1,310.2,1505,-12.0,110
