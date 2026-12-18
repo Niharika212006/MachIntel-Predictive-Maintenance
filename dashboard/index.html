@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MachIntel | Predictive Maintenance &amp; Equipment Health Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/assets/chart.umd.min.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <h1>MachIntel</h1>
+      <p class="subtitle">Industrial Predictive Maintenance &amp; Equipment Health Monitor</p>
+    </div>
+
+    <div class="system-status-bar" aria-label="System status indicators">
+      <div class="status-pill" id="pill-api">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>API: <strong id="status-api">Checking...</strong></span>
+      </div>
+      <div class="status-pill" id="pill-model">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Model: <strong id="status-model">Checking...</strong></span>
+      </div>
+      <div class="status-pill" id="pill-sim">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Simulator: <strong id="status-sim">Stopped</strong></span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <label for="source-filter" class="visually-hidden">Filter telemetry source</label>
+      <select id="source-filter" class="control-select" aria-label="Filter telemetry source">
+        <option value="all">All Sources (Batch + Sim)</option>
+        <option value="historical">Historical / Batch CSV Only</option>
+        <option value="simulated">Simulated Telemetry Only</option>
+      </select>
+      <button type="button" id="btn-refresh" class="btn btn-primary">Refresh</button>
+      <button type="button" id="btn-export-csv" class="btn btn-secondary">Export CSV</button>
+    </div>
+  </header>
+
+  <div class="disclaimer-strip" role="note">
+    <span>Model trained on UCI AI4I 2020 milling data · Risk scores and rule-based inspection checks for local analysis</span>
+    <span id="last-sync-text">Last sync: -</span>
+  </div>
+
+  <nav class="tab-nav" aria-label="Dashboard sections">
+    <div class="tablist" role="tablist" aria-label="Analytics views">
+      <button type="button" role="tab" id="tab-overview" aria-selected="true" class="tab-btn">Overview &amp; Sensors</button>
+      <button type="button" role="tab" id="tab-history" aria-selected="false" class="tab-btn">Prediction History</button>
+      <button type="button" role="tab" id="tab-simulation" aria-selected="false" class="tab-btn">Simulation &amp; Drift</button>
+      <button type="button" role="tab" id="tab-model" aria-selected="false" class="tab-btn">Model Performance &amp; XAI</button>
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <div id="error-banner" class="alert-banner alert-critical" role="alert" hidden></div>
+
+    <!-- PANEL 1: OVERVIEW & SENSORS -->
+    <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <h2>Total Analysed</h2>
+          <p class="kpi-value" id="kpi-total">0</p>
+          <p class="kpi-meta" id="kpi-source-split">Historical: 0 | Simulated: 0</p>
+        </article>
+        <article class="kpi-card">
+          <h2>Avg. Est. Health</h2>
+          <p class="kpi-value" id="kpi-health">--</p>
+          <p class="kpi-meta">Score-based health estimate (0-100%)</p>
+        </article>
+        <article class="kpi-card">
+          <h2>Risk Breakdown</h2>
+          <p class="kpi-value" id="kpi-high-crit">0</p>
+          <p class="kpi-meta" id="kpi-risk-counts">Low: 0 | Mod: 0 | High: 0 | Crit: 0</p>
+        </article>
+        <article class="kpi-card">
+          <h2>Active Alerts</h2>
+          <p class="kpi-value" id="kpi-alerts">0</p>
+          <p class="kpi-meta" id="kpi-last-ts">Last analysis: None</p>
+        </article>
+      </div>
+
+      <div id="overview-empty-state" class="empty-state" hidden>
+        <h3>No Sensor Observations Stored Yet</h3>
+        <p>Import a CSV file in the MachIntel Desktop App, submit a single equipment reading below, or start a synthetic simulation in the Simulation tab to populate analytics.</p>
+      </div>
+
+      <div class="charts-grid" id="overview-charts">
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Risk Category Distribution</h3>
+            <span class="panel-badge">Low / Mod / High / Critical</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-risk-dist" aria-label="Risk category distribution chart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Equipment Failure-Risk Trajectory</h3>
+            <select id="trend-equipment-select" class="control-select compact" aria-label="Select equipment for trend">
+              <option value="">Select equipment with &ge; 2 records...</option>
+            </select>
+          </div>
+          <p class="panel-note" id="trend-note">Select a specific equipment ID to inspect its chronological risk score trajectory (unrelated records are never plotted as a continuous line).</p>
+          <div class="chart-wrap">
+            <canvas id="chart-risk-trend" aria-label="Equipment risk trend chart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Temperature Analysis (Process vs Air)</h3>
+            <span class="panel-badge">Kelvin &amp; &Delta;T</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-temp" aria-label="Temperature analysis chart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Rotational Speed vs Torque Envelope</h3>
+            <span class="panel-badge">RPM vs Nm</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-rpm-torque" aria-label="Rotational speed vs torque chart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Tool Wear vs Model Risk Score</h3>
+            <span class="panel-badge">Minutes vs Risk</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-tool-wear" aria-label="Tool wear analysis chart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Critical &amp; High Risk Alert Feed</h3>
+            <span class="panel-badge" id="alert-count-badge">0 Unack</span>
+          </div>
+          <div id="alerts-feed" class="alerts-feed" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="panel-card table-section">
+        <div class="panel-header">
+          <h3>Maintenance Priority Queue</h3>
+          <span class="panel-badge">Ranked by Risk Score, Category, Rule Severity &amp; History</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption class="visually-hidden">Maintenance priority ranking table</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Equipment</th>
+                <th scope="col">Source</th>
+                <th scope="col">Risk Category</th>
+                <th scope="col">Risk Score</th>
+                <th scope="col">Est. Health</th>
+                <th scope="col">Recommended Inspection</th>
+              </tr>
+            </thead>
+            <tbody id="priority-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- PANEL 2: PREDICTION HISTORY & QUICK CHECK -->
+    <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="split-layout">
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Quick Sensor Observation Check</h3>
+            <span class="panel-badge">Live API Inference</span>
+          </div>
+          <form id="quick-predict-form" class="sensor-form">
+            <div class="form-row">
+              <label for="inp-eq">Equipment ID (optional)</label>
+              <input id="inp-eq" type="text" value="CNC-WEB-01" maxlength="64">
+            </div>
+            <div class="form-row">
+              <label for="inp-type">Product Type</label>
+              <select id="inp-type">
+                <option value="L">L (Low quality variant)</option>
+                <option value="M">M (Medium quality variant)</option>
+                <option value="H">H (High quality variant)</option>
+              </select>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="inp-air">Air Temp [K]</label>
+                <input id="inp-air" type="number" step="0.1" min="250" max="360" value="300.2" required>
+              </div>
+              <div class="form-row">
+                <label for="inp-proc">Process Temp [K]</label>
+                <input id="inp-proc" type="number" step="0.1" min="250" max="380" value="310.1" required>
+              </div>
+              <div class="form-row">
+                <label for="inp-rpm">Speed [rpm]</label>
+                <input id="inp-rpm" type="number" step="1" min="0" max="10000" value="1490" required>
+              </div>
+              <div class="form-row">
+                <label for="inp-torque">Torque [Nm]</label>
+                <input id="inp-torque" type="number" step="0.1" min="0" max="200" value="44.5" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="inp-wear">Tool Wear [min]</label>
+              <input id="inp-wear" type="number" step="1" min="0" max="500" value="120" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Run Prediction</button>
+              <button type="button" id="btn-preset-stress" class="btn btn-secondary">Load High-Risk Sample</button>
+            </div>
+            <p id="quick-predict-msg" class="panel-note" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Selected Prediction Diagnostics</h3>
+            <span class="panel-badge" id="detail-badge">Select a row</span>
+          </div>
+          <div id="prediction-detail-box" class="detail-box">
+            <p class="panel-note">Click any prediction row in the history table below to inspect its sensor values, local feature risk deltas, and rule-based inspection suggestions.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel-card table-section">
+        <div class="panel-header">
+          <h3>Persisted Prediction History</h3>
+          <div class="inline-filters">
+            <label for="hist-search" class="visually-hidden">Search equipment</label>
+            <input id="hist-search" type="search" class="control-input" placeholder="Search equipment or type...">
+            <label for="hist-risk" class="visually-hidden">Filter risk category</label>
+            <select id="hist-risk" class="control-select compact">
+              <option value="All">All Risks</option>
+              <option value="Low">Low</option>
+              <option value="Moderate">Moderate</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+            <button type="button" id="btn-hist-filter" class="btn btn-primary">Apply</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption class="visually-hidden">Persisted equipment prediction history</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Timestamp</th>
+                <th scope="col">Equipment</th>
+                <th scope="col">Source</th>
+                <th scope="col">Type</th>
+                <th scope="col">Torque / RPM / Wear</th>
+                <th scope="col">Risk Category</th>
+                <th scope="col">Risk Score</th>
+                <th scope="col">Est. Health</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- PANEL 3: SIMULATION & DRIFT -->
+    <section id="panel-simulation" role="tabpanel" aria-labelledby="tab-simulation" hidden>
+      <div class="split-layout">
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Live Sensor Simulation Engine</h3>
+            <span class="panel-badge badge-sim">SYNTHETIC TELEMETRY</span>
+          </div>
+          <p class="panel-note">Generates controllable synthetic telemetry streams labeled with <code>is_simulated = true</code>. Never presented as real factory sensor measurements.</p>
+          <div class="sensor-form">
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="sim-scenario">Scenario</label>
+                <select id="sim-scenario">
+                  <option value="normal">Normal Operating Envelope</option>
+                  <option value="gradual_deterioration" selected>Gradual Equipment Deterioration</option>
+                  <option value="abnormal_conditions">Abnormal Sensor Conditions</option>
+                  <option value="high_risk">High-Risk / Critical Stress</option>
+                  <option value="recovery">Post-Maintenance Recovery</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="sim-eq">Simulated Equipment ID</label>
+                <input id="sim-eq" type="text" value="SIM-MILL-01" maxlength="64">
+              </div>
+              <div class="form-row">
+                <label for="sim-type">Product Type</label>
+                <select id="sim-type">
+                  <option value="L">L</option>
+                  <option value="M">M</option>
+                  <option value="H">H</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="sim-interval">Interval (ms)</label>
+                <input id="sim-interval" type="number" min="400" max="10000" step="100" value="1500">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="btn-sim-start" class="btn btn-primary">Start Simulation</button>
+              <button type="button" id="btn-sim-pause" class="btn btn-secondary">Pause</button>
+              <button type="button" id="btn-sim-resume" class="btn btn-secondary">Resume</button>
+              <button type="button" id="btn-sim-stop" class="btn btn-danger">Stop</button>
+            </div>
+            <p id="sim-status-detail" class="panel-note" aria-live="polite">Simulator idle.</p>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Operational Cost Illustration (Hypothetical)</h3>
+            <span class="panel-badge">User-Configured Assumptions</span>
+          </div>
+          <p class="panel-note">Estimate downtime vs. planned inspection cost using the assumptions below.</p>
+          <div class="sensor-form">
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="cost-downtime-hr">Unplanned Downtime Cost ($/hr)</label>
+                <input id="cost-downtime-hr" type="number" min="0" value="1200">
+              </div>
+              <div class="form-row">
+                <label for="cost-hours">Est. Outage Hours per Failure</label>
+                <input id="cost-hours" type="number" min="0" step="0.5" value="4">
+              </div>
+              <div class="form-row">
+                <label for="cost-inspection">Planned Inspection Cost ($)</label>
+                <input id="cost-inspection" type="number" min="0" value="350">
+              </div>
+              <div class="form-row">
+                <label for="cost-detected">Detected High/Crit Events</label>
+                <input id="cost-detected" type="number" min="0" value="1" readonly>
+              </div>
+            </div>
+            <div id="impact-output" class="impact-box"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel-card table-section">
+        <div class="panel-header">
+          <h3>Statistical Data Drift Monitor (Incoming vs Training Reference)</h3>
+          <button type="button" id="btn-refresh-drift" class="btn btn-secondary">Recompute Drift</button>
+        </div>
+        <p id="drift-note" class="panel-note">Compares recent non-simulated observations against AI4I 2020 training split distributions using Population Stability Index (PSI) and two-sample KS statistics. Never triggers automatic retraining.</p>
+        <div class="table-scroll">
+          <table>
+            <caption class="visually-hidden">Sensor feature drift statistics</caption>
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col">Train Mean &plusmn; Std</th>
+                <th scope="col">Incoming Mean &plusmn; Std</th>
+                <th scope="col">Z-Shift</th>
+                <th scope="col">PSI</th>
+                <th scope="col">KS p-value</th>
+                <th scope="col">Drift Status</th>
+              </tr>
+            </thead>
+            <tbody id="drift-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- PANEL 4: MODEL PERFORMANCE & XAI -->
+    <section id="panel-model" role="tabpanel" aria-labelledby="tab-model" hidden>
+      <div class="kpi-grid" id="model-kpis"></div>
+
+      <div class="split-layout">
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Global Feature Importance (Permutation PR-AUC Drop)</h3>
+            <span class="panel-badge">Validation Split</span>
+          </div>
+          <p class="panel-note">Permutation importance measures model reliance on each sensor feature; statistical importance does not establish physical causation.</p>
+          <div class="chart-wrap">
+            <canvas id="chart-feat-imp" aria-label="Global feature importance chart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>Held-Out Test Confusion Matrix &amp; Calibration</h3>
+            <span class="panel-badge" id="model-cal-badge">—</span>
+          </div>
+          <div id="confusion-matrix-box" class="detail-box"></div>
+        </section>
+      </div>
+
+      <section class="panel-card table-section">
+        <div class="panel-header">
+          <h3>Validation Model Comparison (Stratified Validation Split, Threshold 0.50)</h3>
+          <span class="panel-badge">Measured Evaluation</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption class="visually-hidden">Candidate model validation metrics comparison</caption>
+            <thead>
+              <tr>
+                <th scope="col">Model Family</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Precision</th>
+                <th scope="col">Recall</th>
+                <th scope="col">F1 Score</th>
+                <th scope="col">ROC-AUC</th>
+                <th scope="col">PR-AUC</th>
+                <th scope="col">Brier</th>
+              </tr>
+            </thead>
+            <tbody id="model-compare-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
